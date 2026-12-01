@@ -3,6 +3,10 @@ import seaborn as sns
 
 df = sns.load_dataset("titanic")
 
+print(df.head())
+print("\nПропуски в данных:")
+print(df.isnull().sum())
+
 print("Всего пассажиров:", len(df))
 print("\nВыживаемость по полу (доля выживших):")
 print(df.groupby("sex")["survived"].mean().round(2))
@@ -24,3 +28,10 @@ axes[1].set_ylabel("Доля выживших")
 plt.tight_layout()
 plt.savefig("survival_rates.png", dpi=150)
 print("\nГрафик сохранён: survival_rates.png")
+
+adults = df[df["age"] >= 18]
+children = df[df["age"] < 18]
+
+print("\nВозраст известен у", len(adults) + len(children), "пассажиров из", len(df))
+print("Выживаемость взрослых:", round(adults["survived"].mean(), 2))
+print("Выживаемость детей (до 18):", round(children["survived"].mean(), 2))
