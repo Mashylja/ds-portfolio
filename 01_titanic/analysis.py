@@ -35,3 +35,19 @@ children = df[df["age"] < 18]
 print("\nВозраст известен у", len(adults) + len(children), "пассажиров из", len(df))
 print("Выживаемость взрослых:", round(adults["survived"].mean(), 2))
 print("Выживаемость детей (до 18):", round(children["survived"].mean(), 2))
+
+children = df[df["age"] < 18]
+adults = df[df["age"] >= 18]
+
+age_groups = pd.DataFrame({
+    "Группа": ["Дети (до 18)", "Взрослые"],
+    "Доля выживших": [children["survived"].mean(), adults["survived"].mean()]
+})
+
+fig2, ax2 = plt.subplots(figsize=(5, 4))
+sns.barplot(x="Группа", y="Доля выживших", data=age_groups, ax=ax2)
+ax2.set_title("Выживаемость: дети и взрослые")
+ax2.set_ylabel("Доля выживших")
+plt.tight_layout()
+plt.savefig("survival_age.png", dpi=150)
+print("\nГрафик сохранён: survival_age.png")
