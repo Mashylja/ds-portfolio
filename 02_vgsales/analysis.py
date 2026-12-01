@@ -65,20 +65,22 @@ print(duel.to_string())
 gta_by_game = gta.groupby("Name")["Global_Sales"].sum()
 gta_top = gta_by_game.nlargest(10)
 
-fig, ax = plt.subplots(figsize=(9, 5))
+fig, ax = plt.subplots(figsize=(10, 5))
 sns.barplot(x=gta_top.values, y=gta_top.index, ax=ax)
-ax.set_title("Топ-10 игр GTA по продажам, млн копий")
+ax.set_title("Топ-10 игр GTA по продажам, млн копий", loc="left", fontsize=13)
 ax.set_xlabel("Млн копий")
+ax.set_ylabel("")
 plt.tight_layout()
 plt.savefig("gta_sales.png", dpi=150)
 print("\nГрафик сохранён: gta_sales.png")
 
 nfs_top = nfs_by_game.nlargest(10)
 
-fig, ax = plt.subplots(figsize=(9, 5))
+fig, ax = plt.subplots(figsize=(10, 5))
 sns.barplot(x=nfs_top.values, y=nfs_top.index, ax=ax)
-ax.set_title("Топ-10 игр NFS по продажам, млн копий")
+ax.set_title("Топ-10 игр NFS по продажам, млн копий", loc="left", fontsize=13)
 ax.set_xlabel("Млн копий")
+ax.set_ylabel("")
 plt.tight_layout()
 plt.savefig("nfs_sales.png", dpi=150)
 print("График сохранён: nfs_sales.png")
@@ -88,8 +90,8 @@ region_share = duel.loc[
 ]
 region_share.index = ["Северная Америка", "Европа", "Япония", "Остальной мир"]
 
-region_share.plot(kind="bar", figsize=(8, 5))
-plt.title("География продаж: GTA против NFS, % от продаж серии")
+region_share.plot(kind="bar", figsize=(9, 5))
+plt.title("География продаж: GTA против NFS, % от продаж серии", loc="left", fontsize=13)
 plt.ylabel("% продаж")
 plt.xlabel("")
 plt.xticks(rotation=0)
