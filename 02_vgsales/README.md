@@ -45,6 +45,8 @@
 
 ![Топ игр GTA](gta_sales.png)
 
+![Топ игр NFS](nfs_sales.png)
+
 ![География продаж GTA и NFS](gta_vs_nfs_regions.png)
 
 ## Как запустить

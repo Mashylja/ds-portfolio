@@ -82,3 +82,13 @@ plt.legend(title="Серия")
 plt.tight_layout()
 plt.savefig("gta_vs_nfs_regions.png", dpi=150)
 print("\nГрафик сохранён: gta_vs_nfs_regions.png")
+
+nfs_top = nfs_by_game.tail(10)
+
+fig, ax = plt.subplots(figsize=(9, 5))
+sns.barplot(x=nfs_top.values, y=nfs_top.index, ax=ax)
+ax.set_title("Топ-10 игр NFS по продажам, млн копий")
+ax.set_xlabel("Млн копий")
+plt.tight_layout()
+plt.savefig("nfs_sales.png", dpi=150)
+print("\nГрафик сохранён: nfs_sales.png")
