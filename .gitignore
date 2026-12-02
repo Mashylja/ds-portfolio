@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 progress.txt
 03_kremlin/scratch/
+01_titanic/coffee.csv
+01_titanic/read_csv_practice.py
