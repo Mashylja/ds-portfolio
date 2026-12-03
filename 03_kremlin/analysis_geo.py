@@ -137,7 +137,11 @@ def norm(s):
     return s
 
 trips = pd.read_csv("trips_clean.csv")
-trips = trips[~trips["term"].astype(str).str.contains("Медведев")].copy()
+# только Путин-президент: премьерский срок 2008-2012 не входит в проект
+trips = trips[~trips["term"].str.contains("Медведев", na=False)]
+# 46 поездок после 7 мая 2008 размечены как II срок, но это уже Медведев
+late = (trips["year"] == 2008) & ((trips["month"] > 5) | ((trips["month"] == 5) & (trips["day"] > 7)))
+trips = trips[~late]
 trips["is_foreign"] = trips["is_foreign"].astype(str).str.lower().eq("true")
 trips["region"] = trips["region"].fillna("").map(norm)
 
@@ -200,6 +204,14 @@ share = (by_year["зарубежные"] / (by_year["по России"] + by_ye
 fig, ax = plt.subplots()
 ax.axvspan(2008 + 127/365, 2012 + 128/365,
            color="#f3eef9", zorder=0)          # ← вот эта строка
+# кризисные вехи
+ax.set_ylim(0, share.max() * 1.18)
+for y, label in [(2014, "2014–2015:\nвалютный\nкризис"),
+                 (2020, "2020:\nпандемия"),
+                 (2022, "2022:\nначало\nСВО")]:
+    ax.axvline(y, color="#c0392b", ls=":", lw=1.2, zorder=1)
+    ax.text(y, share.max() * 1.12, label, ha="center", va="top",
+            fontsize=8, color="#c0392b")
 ax.bar(share.index, share.values, color="#4c9f70")
 ax.set_title("Доля зарубежных поездок В.В. Путина по годам")
 ax.set_ylabel("% поездок за рубеж")
@@ -216,3 +228,54 @@ plt.close(fig)
 by_year.to_csv("foreign_trips_by_year.csv")
 print("\nДоля зарубежных поездок по годам, %:")
 print(share.round(0).to_string())
+
+# --- Поездки по годам ---
+tdate = pd.to_datetime(dict(year=trips["year"], month=trips["month"], day=trips["day"]))
+per_year = trips.groupby(tdate.dt.year).size().reindex(range(2000, 2027))
+
+fig, ax = plt.subplots()
+ax.axvspan(2008 + 127/365, 2012 + 128/365, color="#f3eef9", zorder=0)
+ax.set_ylim(0, per_year.max() * 1.18)
+for y, label in [(2014, "2014–2015:\nвалютный\nкризис"),
+                 (2020, "2020:\nпандемия"),
+                 (2022, "2022:\nначало\nСВО")]:
+    ax.axvline(y, color="#c0392b", ls=":", lw=1.2, zorder=1)
+    ax.text(y, per_year.max() * 1.12, label, ha="center", va="top",
+            fontsize=8, color="#c0392b")
+ax.bar(per_year.index, per_year.values, color="#1f4e79")
+ax.set_title("Поездки В.В. Путина по годам")
+ax.set_ylabel("Поездок за год")
+ax.set_xticks(range(2000, 2027, 5))
+ax.text(2010.45, per_year.max() * 0.45, "2008–2012:\nкаденция\nМедведева",
+        ha="center", fontsize=9, color="#a05eb5")
+fig.tight_layout()
+fig.savefig("trips_by_year.png", dpi=150)
+plt.close(fig)
+
+# --- Поездки по срокам ---
+TERMS = [("1-й срок", "1999-12-31", "2004-05-06"),
+         ("2-й срок", "2004-05-07", "2008-05-06"),
+         ("3-й срок", "2012-05-07", "2018-05-06"),
+         ("4-й срок", "2018-05-07", "2024-05-06"),
+         ("5-й срок", "2024-05-07", "2026-12-31")]
+
+term = pd.Series(pd.NA, index=trips.index, dtype="object")
+for name, start, end in TERMS:
+    term[(tdate >= start) & (tdate <= end)] = name
+assert term.notna().all(), "Есть поездки вне сроков!"
+
+order = [t[0] for t in TERMS]
+counts = term.value_counts().reindex(order)
+
+fig, ax = plt.subplots()
+ax.bar(counts.index, counts.values, color="#4c9f70")
+for i, v in enumerate(counts.values):
+    ax.text(i, v, f" {v}", ha="center", va="bottom", fontsize=10)
+ax.set_title("Поездки В.В. Путина по срокам (каденция Медведева исключена)")
+ax.set_ylabel("Поездок")
+fig.tight_layout()
+fig.savefig("trips_by_term.png", dpi=150)
+plt.close(fig)
+
+print("\nПоездки по срокам:")
+print(counts.to_string(), f"— итого {int(counts.sum())}")

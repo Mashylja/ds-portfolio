@@ -24,6 +24,17 @@ DATE_RE = re.compile(
     r"сентября|октября|ноября|декабря)\s+(\d{4})\s+года(?:,\s*(\d{1,2}:\d{2}))?")
 
 df = pd.read_csv("news_full.csv", dtype={"news_id": str})
+# 31.12.1999: оставляем только записи, где Путин — действующее лицо
+is1999 = df["year"] == 1999
+putin_1999 = df["title"].str.contains("Путин", na=False)
+df = df[~is1999 | putin_1999]
+# проект — только о В.В. Путине в статусе Президента РФ.
+# Исключаем срок Д.А. Медведева: 08.05.2008-07.05.2012
+df = df[~((df["year"] >= 2009) & (df["year"] <= 2011))]
+late = (df["year"] == 2008) & ((df["month"] > 5) | ((df["month"] == 5) & (df["day"] > 7)))
+df = df[~late]
+early = (df["year"] == 2012) & ((df["month"] < 5) | ((df["month"] == 5) & (df["day"] < 8)))
+df = df[~early]
 df = df.drop_duplicates(subset="news_id")
 df = df[~df["title"].astype(str).str.startswith("Показать")]
 
@@ -70,6 +81,7 @@ ax.set_ylim(75, 100)
 ax.set_xticks(range(2000, 2027, 5))
 ax.text(2010.45, 77, "2008–2012:\nкаденция\nМедведева", ha="center",
         fontsize=9, color="#a05eb5")
+
 fig.tight_layout()
 fig.savefig("busy_share_by_year.png", dpi=150)
 plt.close(fig)
